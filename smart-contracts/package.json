@@ -1,0 +1,31 @@
+{
+  "name": "ehr-blockchain-contracts",
+  "version": "1.0.0",
+  "description": "Smart Contracts for Decentralized EHR System",
+  "main": "truffle-config.js",
+  "scripts": {
+    "compile": "truffle compile",
+    "migrate": "truffle migrate --reset",
+    "test": "truffle test",
+    "console": "truffle console"
+  },
+  "keywords": [
+    "blockchain",
+    "ethereum",
+    "smart-contracts",
+    "ehr",
+    "healthcare"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@openzeppelin/contracts": "^4.9.3",
+    "truffle": "^5.11.5",
+    "web3": "^1.10.0"
+  },
+  "devDependencies": {
+    "@truffle/hdwallet-provider": "^2.1.15",
+    "chai": "^4.3.10",
+    "chai-as-promised": "^7.1.1"
+  }
+}

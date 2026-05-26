@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function getUserDID() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.did;
+    }
+    
+    // Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId);
+    }
+    
+    // EHR Records
+    match /ehr_records/{recordId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientDID == getUserDID() ||
+        resource.data.doctorDID == getUserDID() ||
+        exists(/databases/$(database)/documents/access_grants/$(getUserDID() + '_' + recordId))
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && resource.data.doctorDID == getUserDID();
+      allow delete: if false; // Never allow deletion
+    }
+    
+    // Access Requests
+    match /access_requests/{requestId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientDID == getUserDID() ||
+        resource.data.doctorDID == getUserDID()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && resource.data.patientDID == getUserDID();
+      allow delete: if false;
+    }
+    
+    // Access Grants
+    match /access_grants/{grantId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientDID == getUserDID() ||
+        resource.data.doctorDID == getUserDID()
+      );
+      allow create, update: if isAuthenticated() && resource.data.patientDID == getUserDID();
+      allow delete: if false;
+    }
+    
+    // Notifications
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated();
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
